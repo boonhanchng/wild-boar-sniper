@@ -7,7 +7,7 @@ import { classifyHit } from '../logic/hit.js';
 import { levelConfig } from '../logic/level.js';
 import { applyHit } from '../logic/scoring.js';
 import { addKill, addPoints, createSession, tickSession } from '../logic/session.js';
-import { MAG_SIZE, createWeapon, fire, startReload, tickWeapon } from '../logic/weapon.js';
+import { MAG_SIZE, createWeapon, fire, reloadProgress, startReload, tickWeapon } from '../logic/weapon.js';
 import { label } from './ui.js';
 
 const SCOPE_ZOOM = 2.6;
@@ -91,14 +91,12 @@ export class GameScene extends Phaser.Scene {
     this.levelText = this.ui(label(this, 0, 0, '', 28)).setOrigin(0, 0);
     this.timeText = this.ui(label(this, 0, 0, '', 40)).setOrigin(0.5, 0);
     this.killText = this.ui(label(this, 0, 0, '', 28)).setOrigin(1, 0);
-    this.reloadText = this.ui(label(this, 0, 0, '装弹中…', 26, '#f1c453')).setOrigin(0, 1);
-
-    // Dark backing so the ammo count reads against any foreground art.
-    this.ammoPanel = this.ui(this.add.rectangle(0, 0, 200, 78, 0x000000, 0.45)).setOrigin(0, 1).setDepth(99);
-    this.bullets = [];
-    for (let i = 0; i < MAG_SIZE; i++) {
-      this.bullets.push(this.ui(this.add.image(0, 0, 'icon_bullet')).setDisplaySize(30, 60).setOrigin(0.5, 1));
-    }
+    // Ammo count on a dark backing so it reads against any foreground art.
+    this.ammoPanel = this.ui(this.add.rectangle(0, 0, 150, 70, 0x000000, 0.45)).setOrigin(0, 1).setDepth(99);
+    this.ammoIcon = this.ui(this.add.image(0, 0, 'icon_bullet')).setDisplaySize(26, 52).setOrigin(0.5, 1);
+    this.ammoText = this.ui(label(this, 0, 0, '', 36)).setOrigin(0, 0.5);
+    // Sweeps around the reload button while the rifle reloads.
+    this.reloadRing = this.ui(this.add.graphics()).setDepth(101);
   }
 
   createControls() {
@@ -152,9 +150,10 @@ export class GameScene extends Phaser.Scene {
     this.levelText.setPosition(24, 14);
     this.timeText.setPosition(width / 2, 10);
     this.killText.setPosition(width - 24, 14);
-    this.ammoPanel.setPosition(16, height - 10);
-    this.bullets.forEach((bullet, i) => bullet.setPosition(44 + i * 36, height - 20));
-    this.reloadText.setPosition(24, height - 88);
+    // Ammo sits with the weapon buttons, just above reload.
+    this.ammoPanel.setPosition(width - 365, height - 158);
+    this.ammoIcon.setPosition(width - 337, height - 167);
+    this.ammoText.setPosition(width - 313, height - 193);
 
     this.fireButton.setPosition(width - 120, height - 120);
     this.scopeButton.setPosition(width - 100, height - 290);
@@ -382,8 +381,21 @@ export class GameScene extends Phaser.Scene {
       .setText(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
       .setColor(seconds <= 10 ? '#ff6b5a' : '#ffffff');
     this.killText.setText(`野猪 ${session.kills}/${session.target}`);
-    this.bullets.forEach((bullet, i) => bullet.setAlpha(i < weapon.rounds ? 1 : 0.2));
-    this.reloadText.setVisible(weapon.reloading);
+    this.ammoText
+      .setText(`${weapon.rounds}/${MAG_SIZE}`)
+      .setColor(weapon.rounds === 0 ? '#ff6b5a' : '#ffffff');
+
+    const progress = reloadProgress(weapon);
+    const { x, y, displayWidth } = this.reloadButton;
+    this.reloadRing.clear();
+    this.reloadButton.setTint(weapon.reloading ? 0x888888 : 0xffffff);
+    if (weapon.reloading) {
+      const start = -Math.PI / 2;
+      this.reloadRing.lineStyle(8, 0xffb040, 1);
+      this.reloadRing.beginPath();
+      this.reloadRing.arc(x, y, displayWidth / 2 - 6, start, start + progress * Math.PI * 2);
+      this.reloadRing.strokePath();
+    }
   }
 
   finish() {

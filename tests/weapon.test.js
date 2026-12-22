@@ -46,3 +46,23 @@ describe('weapon', () => {
     expect(startReload(createWeapon())).toBe(false);
   });
 });
+
+describe('reloadProgress', () => {
+  it('is 0 when not reloading', async () => {
+    const { reloadProgress } = await import('../src/logic/weapon.js');
+    expect(reloadProgress(createWeapon())).toBe(0);
+  });
+
+  it('runs from 0 to 1 over the reload', async () => {
+    const { RELOAD_TIME, reloadProgress } = await import('../src/logic/weapon.js');
+    const w = createWeapon();
+    w.rounds = 2;
+    startReload(w);
+    expect(reloadProgress(w)).toBe(0);
+    tickWeapon(w, RELOAD_TIME / 2);
+    expect(reloadProgress(w)).toBeCloseTo(0.5);
+    tickWeapon(w, RELOAD_TIME / 2 + 0.01);
+    expect(reloadProgress(w)).toBe(0);
+    expect(w.rounds).toBe(5);
+  });
+});
