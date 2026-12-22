@@ -36,3 +36,8 @@ export function tickWeapon(weapon, dt) {
   weapon.rounds = MAG_SIZE;
   return true;
 }
+
+/** How far through a reload the rifle is, from 0 to 1; 0 when not reloading. */
+export function reloadProgress(weapon) {
+  return weapon.reloading ? 1 - weapon.reloadLeft / RELOAD_TIME : 0;
+}
