@@ -34,3 +34,22 @@ describe('classifyHit', () => {
     expect(classifyHit(boar({ state: 'dead' }), { x: 990, y: 525 })).toBeNull();
   });
 });
+
+describe('classifyHit on a grazing boar', () => {
+  // Head down at the ground: 0.3 of the width ahead, 0.3 of the height up.
+  const lowHead = { x: 1060, y: 555 };
+
+  it('has its head lowered', () => {
+    expect(classifyHit(boar({ type: 'boar', state: 'graze' }), lowHead)).toBe('head');
+  });
+
+  it('does not put a walking boar\'s head down there', () => {
+    expect(classifyHit(boar({ type: 'boar', state: 'walk' }), lowHead)).toBeNull();
+  });
+
+  it('leaves the boar king upright, since it only stands still', () => {
+    const king = boar({ type: 'king', state: 'graze' });
+    expect(classifyHit(king, lowHead)).toBeNull();
+    expect(classifyHit(king, { x: 1054, y: 516 })).toBe('head');
+  });
+});

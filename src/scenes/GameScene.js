@@ -12,7 +12,7 @@ import { label } from './ui.js';
 
 const SCOPE_ZOOM = 2.6;
 const DRAG_SPEED = 1.3;
-const AIM_MIN_Y = 220;
+const AIM_MIN_Y = 260;
 const AIM_MAX_Y = WORLD_H - 20;
 const LANE_DEPTH = { far: 10, mid: 20, near: 30 };
 // A shot hits whatever is closest to the hunter first.
@@ -93,9 +93,11 @@ export class GameScene extends Phaser.Scene {
     this.killText = this.ui(label(this, 0, 0, '', 28)).setOrigin(1, 0);
     this.reloadText = this.ui(label(this, 0, 0, '装弹中…', 26, '#f1c453')).setOrigin(0, 1);
 
+    // Dark backing so the ammo count reads against any foreground art.
+    this.ammoPanel = this.ui(this.add.rectangle(0, 0, 200, 78, 0x000000, 0.45)).setOrigin(0, 1).setDepth(99);
     this.bullets = [];
     for (let i = 0; i < MAG_SIZE; i++) {
-      this.bullets.push(this.ui(this.add.image(0, 0, 'icon_bullet')).setDisplaySize(22, 44).setOrigin(0.5, 1));
+      this.bullets.push(this.ui(this.add.image(0, 0, 'icon_bullet')).setDisplaySize(30, 60).setOrigin(0.5, 1));
     }
   }
 
@@ -150,8 +152,9 @@ export class GameScene extends Phaser.Scene {
     this.levelText.setPosition(24, 14);
     this.timeText.setPosition(width / 2, 10);
     this.killText.setPosition(width - 24, 14);
-    this.bullets.forEach((bullet, i) => bullet.setPosition(40 + i * 30, height - 22));
-    this.reloadText.setPosition(24, height - 72);
+    this.ammoPanel.setPosition(16, height - 10);
+    this.bullets.forEach((bullet, i) => bullet.setPosition(44 + i * 36, height - 20));
+    this.reloadText.setPosition(24, height - 88);
 
     this.fireButton.setPosition(width - 120, height - 120);
     this.scopeButton.setPosition(width - 100, height - 290);
