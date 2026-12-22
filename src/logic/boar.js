@@ -2,9 +2,10 @@ export const WORLD_W = 2560;
 export const WORLD_H = 720;
 
 export const LANES = {
-  far: { y: 440, scale: 0.38 },
-  mid: { y: 540, scale: 0.6 },
-  near: { y: 650, scale: 0.85 },
+  // Feet positions, fitted to the ground in the bg_mid artwork.
+  far: { y: 495, scale: 0.38 },
+  mid: { y: 560, scale: 0.6 },
+  near: { y: 635, scale: 0.85 },
 };
 const LANE_ORDER = ['far', 'mid', 'near'];
 
