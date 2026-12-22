@@ -28,7 +28,8 @@ export function textButton(scene, x, y, text, onTap) {
     .setBackgroundColor('#f1c453')
     .setPadding(36, 16, 36, 14)
     .setInteractive({ useHandCursor: true });
-  button.on('pointerdown', onTap);
+  // On release, not press: browsers only allow full screen from a completed tap.
+  button.on('pointerup', onTap);
   return button;
 }
 
