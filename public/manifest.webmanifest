@@ -1,0 +1,16 @@
+{
+  "name": "野猪狙击手",
+  "short_name": "野猪狙击手",
+  "description": "横屏狙击游戏：拖动瞄准，开镜射击林间的野猪。",
+  "lang": "zh",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d130d",
+  "theme_color": "#0d130d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
